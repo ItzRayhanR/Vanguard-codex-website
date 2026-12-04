@@ -1,0 +1,6 @@
+{
+  "name": "Vanguard Codex",
+  "description": "A tactical game-style strategy codex with mechanic breakdowns, interactive drills, and pre-match loadouts across Action RPG, FPS, MOBA, Fighting, and Roguelike genres.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

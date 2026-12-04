@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Pixelify Sans", monospace, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "Silkscreen", monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #09061a;
+    color: #f3efff;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #09061a;
+    background-image:
+      radial-gradient(ellipse 85% 36% at 50% 0%, rgba(147, 51, 234, 0.2), transparent),
+      linear-gradient(to right, rgba(184, 107, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(184, 107, 255, 0.045) 1px, transparent 1px);
+    background-size: 100% 100%, 24px 24px, 24px 24px;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Cosmic Arcade + Minecraft stepped pixel bevel primitives */
+.mc-panel {
+  border-radius: 0;
+  background-color: #151034;
+  box-shadow:
+    inset 2px 2px 0 #332770,
+    inset -2px -2px 0 #080519,
+    0 0 0 2px #050312;
+}
+
+.mc-slot {
+  border-radius: 0;
+  background-color: #0c0822;
+  box-shadow:
+    inset 2px 2px 0 #050312,
+    inset -2px -2px 0 #2b205e,
+    0 0 0 2px #050312;
+}
+
+.mc-btn {
+  border-radius: 0;
+  background-color: #231a52;
+  box-shadow:
+    inset 2px 2px 0 #4b399e,
+    inset -2px -2px 0 #100b2b,
+    0 0 0 2px #050312;
+  transition: transform 80ms steps(2), background-color 120ms ease;
+}
+
+.mc-btn:hover {
+  background-color: #2e2268;
+}
+
+.mc-btn:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 2px 2px 0 #100b2b,
+    inset -2px -2px 0 #4b399e,
+    0 0 0 2px #050312;
+}
+
+.mc-btn-gold {
+  border-radius: 0;
+  background: linear-gradient(90deg, #ff6b9c 0%, #c06cff 100%);
+  color: #09061a;
+  box-shadow:
+    inset 2px 2px 0 #ffc2db,
+    inset -2px -2px 0 #7e22ce,
+    0 0 0 2px #050312;
+  transition: transform 80ms steps(2), filter 120ms ease;
+}
+
+.mc-btn-gold:hover {
+  filter: brightness(1.08);
+}
+
+.mc-btn-gold:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 2px 2px 0 #7e22ce,
+    inset -2px -2px 0 #ffc2db,
+    0 0 0 2px #050312;
+}
+
+.mc-btn-emerald {
+  border-radius: 0;
+  background-color: #0e7490;
+  color: #ffffff;
+  box-shadow:
+    inset 2px 2px 0 #5eead4,
+    inset -2px -2px 0 #164e63,
+    0 0 0 2px #050312;
+  transition: transform 80ms steps(2), background-color 120ms ease;
+}
+
+.mc-btn-emerald:hover {
+  background-color: #0891b2;
+}
+
+.mc-xp-track {
+  border-radius: 0;
+  background-color: #080518;
+  box-shadow:
+    inset 2px 2px 0 #04020c,
+    inset -1px -1px 0 #2b205e,
+    0 0 0 2px #050312;
+}
+
+.mc-xp-fill {
+  background: repeating-linear-gradient(
+    to right,
+    #ff6b9c 0px,
+    #ff6b9c 12px,
+    #b45cff 12px,
+    #b45cff 14px
+  );
+  box-shadow: inset 0 2px 0 #7dd3fc;
+}
+
+.pixel-art {
+  image-rendering: pixelated;
+}
+
+/* Pixel scrollbar */
+.hud-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.hud-scroll::-webkit-scrollbar-track {
+  background: #0c0822;
+}
+
+.hud-scroll::-webkit-scrollbar-thumb {
+  background: #2f2368;
+  box-shadow: inset 1px 1px 0 #5842b5, inset -1px -1px 0 #140f33;
+}
+
+.hud-scroll::-webkit-scrollbar-thumb:hover {
+  background: #3d2e84;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

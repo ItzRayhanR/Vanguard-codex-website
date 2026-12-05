@@ -12,7 +12,13 @@ import { LoadoutDrawer } from './components/LoadoutDrawer';
 import { SimulationArena } from './components/SimulationArena';
 import { TipInspector } from './components/TipInspector';
 import { GAME_TIPS, GENRES, HERO_ARTWORK_SRC } from './data/tips';
-import type { GameGenre, MasteryFilter, SimMode, TipDifficulty } from './types/codex';
+import type {
+  ArenaPlayMode,
+  GameGenre,
+  MasteryFilter,
+  SimMode,
+  TipDifficulty,
+} from './types/codex';
 import {
   RANK_THRESHOLDS,
   calculateCodexProgress,
@@ -28,6 +34,9 @@ const STORAGE_KEYS = {
   drills: 'vanguard_codex_drills_v1',
   simStandard: 'vanguard_codex_sim_standard_v1',
   simHard: 'vanguard_codex_sim_hard_v1',
+  simNightmare: 'vanguard_codex_sim_nightmare_v1',
+  timeAttack: 'vanguard_codex_time_attack_v1',
+  endlessBestWave: 'vanguard_codex_endless_best_v1',
   simBest: 'vanguard_codex_sim_best_v1',
   notes: 'vanguard_codex_notes_v1',
   muted: 'vanguard_codex_muted_v1',
@@ -71,11 +80,23 @@ function readStorageMuted(): boolean {
   }
 }
 
+function readStorageNumber(key: string): number {
+  if (typeof window === 'undefined') return 0;
+  try {
+    const raw = window.localStorage.getItem(key);
+    const parsed = raw ? Number(raw) : 0;
+    return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : 0;
+  } catch {
+    return 0;
+  }
+}
+
 const DIFFICULTIES: Array<TipDifficulty | 'All'> = [
   'All',
   'Foundations',
   'Intermediate',
   'Advanced',
+  'Expert',
 ];
 
 const MASTERY_FILTERS: MasteryFilter[] = ['All', 'Unmastered', 'Mastered'];
@@ -100,6 +121,15 @@ export default function App() {
   );
   const [simHardIds, setSimHardIds] = useState<string[]>(() =>
     readStorageArray(STORAGE_KEYS.simHard),
+  );
+  const [simNightmareIds, setSimNightmareIds] = useState<string[]>(() =>
+    readStorageArray(STORAGE_KEYS.simNightmare),
+  );
+  const [timeAttackIds, setTimeAttackIds] = useState<string[]>(() =>
+    readStorageArray(STORAGE_KEYS.timeAttack),
+  );
+  const [endlessBestWave, setEndlessBestWave] = useState<number>(() =>
+    readStorageNumber(STORAGE_KEYS.endlessBestWave),
   );
   const [simBestScores, setSimBestScores] = useState<Record<string, string>>(() =>
     readStorageMap(STORAGE_KEYS.simBest),
@@ -170,6 +200,36 @@ export default function App() {
 
   useEffect(() => {
     try {
+      window.localStorage.setItem(
+        STORAGE_KEYS.simNightmare,
+        JSON.stringify(simNightmareIds),
+      );
+    } catch {
+      // Ignore storage failures
+    }
+  }, [simNightmareIds]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.timeAttack, JSON.stringify(timeAttackIds));
+    } catch {
+      // Ignore storage failures
+    }
+  }, [timeAttackIds]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        STORAGE_KEYS.endlessBestWave,
+        String(endlessBestWave),
+      );
+    } catch {
+      // Ignore storage failures
+    }
+  }, [endlessBestWave]);
+
+  useEffect(() => {
+    try {
       window.localStorage.setItem(STORAGE_KEYS.simBest, JSON.stringify(simBestScores));
     } catch {
       // Ignore storage failures
@@ -211,8 +271,19 @@ export default function App() {
         drillClearedIds,
         simStandardIds,
         simHardIds,
+        simNightmareIds,
+        timeAttackIds,
+        endlessBestWave,
       ),
-    [masteredIds, drillClearedIds, simStandardIds, simHardIds],
+    [
+      masteredIds,
+      drillClearedIds,
+      simStandardIds,
+      simHardIds,
+      simNightmareIds,
+      timeAttackIds,
+      endlessBestWave,
+    ],
   );
 
   const savedLoadoutTips = useMemo(
@@ -250,16 +321,45 @@ export default function App() {
   }, []);
 
   const handleClearSim = useCallback(
-    (tipId: string, mode: SimMode, scoreSummary: string) => {
+    (
+      tipId: string,
+      mode: SimMode,
+      playMode: ArenaPlayMode,
+      scoreSummary: string,
+      meta?: { waveReached?: number; elapsedSec?: number },
+    ) => {
       soundFx.playConfirm();
-      if (mode === 'hard') {
-        setSimHardIds((prev) => (prev.includes(tipId) ? prev : [...prev, tipId]));
-      } else {
-        setSimStandardIds((prev) => (prev.includes(tipId) ? prev : [...prev, tipId]));
+      if (playMode === 'endless') {
+        const wave = meta?.waveReached ?? 1;
+        setEndlessBestWave((prev) => Math.max(prev, wave));
+      } else if (playMode === 'time-attack') {
+        setTimeAttackIds((prev) => (prev.includes(tipId) ? prev : [...prev, tipId]));
       }
+
+      if (playMode !== 'endless') {
+        if (mode === 'nightmare') {
+          setSimNightmareIds((prev) => (prev.includes(tipId) ? prev : [...prev, tipId]));
+        } else if (mode === 'hard') {
+          setSimHardIds((prev) => (prev.includes(tipId) ? prev : [...prev, tipId]));
+        } else {
+          setSimStandardIds((prev) => (prev.includes(tipId) ? prev : [...prev, tipId]));
+        }
+      }
+
+      const tag =
+        playMode === 'endless'
+          ? 'Endless'
+          : playMode === 'time-attack'
+            ? 'TimeAtk'
+            : mode === 'nightmare'
+              ? 'Nightmare'
+              : mode === 'hard'
+                ? 'Hard'
+                : 'Std';
+
       setSimBestScores((prev) => ({
         ...prev,
-        [tipId]: `${mode === 'hard' ? 'Hard' : 'Std'}: ${scoreSummary}`,
+        [tipId]: `${tag}: ${scoreSummary}`,
       }));
     },
     [],
@@ -317,6 +417,9 @@ export default function App() {
     setDrillClearedIds([]);
     setSimStandardIds([]);
     setSimHardIds([]);
+    setSimNightmareIds([]);
+    setTimeAttackIds([]);
+    setEndlessBestWave(0);
     setSimBestScores({});
     setNotesByTip({});
     setConfirmResetOpen(false);
@@ -337,6 +440,11 @@ export default function App() {
       }
 
       if (isEditing) {
+        return;
+      }
+
+      const simActive = Boolean(document.querySelector('[data-sim-state="playing"]'));
+      if (simActive) {
         return;
       }
 
@@ -475,9 +583,9 @@ export default function App() {
                 </h1>
 
                 <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-indigo-100/85">
-                  Browse field-tested strategies across Action RPGs, Tactical Shooters,
-                  MOBAs, Fighting games, and Roguelikes. Study pixel schematics, pass quick
-                  scenario drills, and save a pre-match tip loadout.
+                  Browse field-tested strategies across 8 genres including Action RPG, Tactical FPS,
+                  MOBA, Fighting, Roguelike, Battle Royale, RTS, and Platformer. Study schematics,
+                  survive 3D voxel challenges, and build a pre-match loadout.
                 </p>
 
                 <div className="mt-7 flex flex-wrap items-center gap-4">
@@ -561,7 +669,7 @@ export default function App() {
                 {progress.simStandardCount} / {GAME_TIPS.length} Sim
               </div>
               <div className="mt-2 text-xs text-indigo-300/80">
-                {progress.drillCount} Q/A · {progress.simHardCount} Hard
+                {progress.simHardCount} Hard · {progress.simNightmareCount} Night · W{progress.endlessBestWave} End
               </div>
             </div>
 
@@ -763,12 +871,15 @@ export default function App() {
           </div>
         </section>
 
-        {/* Dedicated Challenge Arena: Warmup Q/A + Live Playable Genre Simulation */}
+        {/* Dedicated Challenge Arena: Warmup Q/A + Live Playable 3D Voxel Simulation */}
         <SimulationArena
           tip={activeTip}
           isDrillCleared={drillClearedIds.includes(activeTip.id)}
           isStandardCleared={simStandardIds.includes(activeTip.id)}
           isHardCleared={simHardIds.includes(activeTip.id)}
+          isNightmareCleared={simNightmareIds.includes(activeTip.id)}
+          isTimeAttackCleared={timeAttackIds.includes(activeTip.id)}
+          endlessBestWave={endlessBestWave}
           bestScore={simBestScores[activeTip.id]}
           onClearDrill={handleClearDrill}
           onClearSim={handleClearSim}
@@ -787,7 +898,8 @@ export default function App() {
               </h2>
               <p className="mt-1 text-sm text-indigo-300/80">
                 Earn XP by mastering tips (+30 XP), clearing Warmup Q/A (+25 XP), and beating
-                Standard (+40 XP) or Hard Mode (+30 XP) live simulations.
+                Standard (+40 XP), Hard (+30 XP), Nightmare (+60 XP), Time Attack (+35 XP), or
+                Endless Survival (+15 XP/wave).
               </p>
             </div>
 
@@ -819,7 +931,7 @@ export default function App() {
             )}
           </div>
 
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
             {RANK_THRESHOLDS.map((tier) => {
               const unlocked = progress.totalXp >= tier.minXp;
               const isCurrent = progress.rankTitle === tier.title;
@@ -836,10 +948,10 @@ export default function App() {
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-display text-lg font-bold text-white">
+                    <span className="font-display text-base font-bold text-white whitespace-nowrap">
                       {tier.title}
                     </span>
-                    <span className="font-mono text-[11px] text-indigo-200 tabular-nums">
+                    <span className="font-mono text-[11px] text-indigo-200 tabular-nums whitespace-nowrap shrink-0">
                       {tier.minXp} XP
                     </span>
                   </div>

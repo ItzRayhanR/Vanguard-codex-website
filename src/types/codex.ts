@@ -3,9 +3,12 @@ export type GameGenre =
   | 'Tactical FPS'
   | 'MOBA'
   | 'Fighting'
-  | 'Roguelike';
+  | 'Roguelike'
+  | 'Battle Royale'
+  | 'RTS'
+  | 'Platformer';
 
-export type TipDifficulty = 'Foundations' | 'Intermediate' | 'Advanced';
+export type TipDifficulty = 'Foundations' | 'Intermediate' | 'Advanced' | 'Expert';
 
 export type MasteryFilter = 'All' | 'Unmastered' | 'Mastered';
 
@@ -14,9 +17,14 @@ export type DiagramKind =
   | 'angle-geometry'
   | 'wave-freeze'
   | 'frame-timeline'
-  | 'deck-curve';
+  | 'deck-curve'
+  | 'storm-rotation'
+  | 'concave-flank'
+  | 'coyote-arc';
 
-export type SimMode = 'standard' | 'hard';
+export type SimMode = 'standard' | 'hard' | 'nightmare';
+
+export type ArenaPlayMode = 'trial' | 'time-attack' | 'endless';
 
 export type SimVariant =
   | 'dodge-inward'
@@ -33,7 +41,16 @@ export type SimVariant =
   | 'delay-tech'
   | 'deck-thin'
   | 'elite-hp'
-  | 'interest-cap';
+  | 'interest-cap'
+  | 'high-ground-rotate'
+  | 'armor-swap'
+  | 'zone-gatekeep'
+  | 'worker-macro'
+  | 'concave-flank'
+  | 'scout-denial'
+  | 'coyote-jump'
+  | 'apex-control'
+  | 'momentum-dash';
 
 export interface SimConfig {
   variant: SimVariant;
@@ -41,8 +58,13 @@ export interface SimConfig {
   controlsHint: string;
   standardGoal: number;
   hardGoal: number;
+  nightmareGoal?: number;
   standardDurationSec: number;
   hardDurationSec: number;
+  nightmareDurationSec?: number;
+  timeAttackGoal?: number;
+  timeAttackSec?: number;
+  cameraLabel?: string;
 }
 
 export interface TipMetric {
@@ -81,6 +103,10 @@ export interface CodexProgress {
   drillCount: number;
   simStandardCount: number;
   simHardCount: number;
+  simNightmareCount: number;
+  timeAttackCount: number;
+  endlessBestWave: number;
+  endlessBonusXp: number;
   totalXp: number;
   rankTitle: string;
   nextRankTitle: string | null;

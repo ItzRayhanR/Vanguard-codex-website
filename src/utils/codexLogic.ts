@@ -20,12 +20,17 @@ export const RANK_THRESHOLDS = [
   { title: 'Vanguard', minXp: 320 },
   { title: 'Tactician', minXp: 650 },
   { title: 'Grandmaster', minXp: 1100 },
+  { title: 'Legend', minXp: 1850 },
 ] as const;
 
 export const XP_PER_MASTERED_TIP = 30;
 export const XP_PER_DRILL_CLEAR = 25;
 export const XP_PER_SIM_STANDARD = 40;
 export const XP_PER_SIM_HARD = 30;
+export const XP_PER_SIM_NIGHTMARE = 60;
+export const XP_PER_TIME_ATTACK = 35;
+export const XP_PER_ENDLESS_WAVE = 15;
+export const MAX_ENDLESS_BONUS_WAVES = 20;
 
 export function filterTips(tips: GameTip[], criteria: TipFilterCriteria): GameTip[] {
   const query = criteria.searchQuery.trim().toLowerCase();
@@ -77,22 +82,35 @@ export function calculateCodexProgress(
   drillClearedIds: string[],
   simStandardIds: string[] = [],
   simHardIds: string[] = [],
+  simNightmareIds: string[] = [],
+  timeAttackIds: string[] = [],
+  endlessBestWave = 0,
 ): CodexProgress {
   const uniqueMastered = new Set(masteredIds);
   const uniqueDrills = new Set(drillClearedIds);
   const uniqueSimStandard = new Set(simStandardIds);
   const uniqueSimHard = new Set(simHardIds);
+  const uniqueSimNightmare = new Set(simNightmareIds);
+  const uniqueTimeAttack = new Set(timeAttackIds);
 
   const masteredCount = Math.min(totalTips, uniqueMastered.size);
   const drillCount = Math.min(totalTips, uniqueDrills.size);
   const simStandardCount = Math.min(totalTips, uniqueSimStandard.size);
   const simHardCount = Math.min(totalTips, uniqueSimHard.size);
+  const simNightmareCount = Math.min(totalTips, uniqueSimNightmare.size);
+  const timeAttackCount = Math.min(totalTips, uniqueTimeAttack.size);
+  const clampedEndlessBest = Math.max(0, Math.floor(endlessBestWave));
+  const endlessBonusXp =
+    Math.min(MAX_ENDLESS_BONUS_WAVES, clampedEndlessBest) * XP_PER_ENDLESS_WAVE;
 
   const totalXp =
     masteredCount * XP_PER_MASTERED_TIP +
     drillCount * XP_PER_DRILL_CLEAR +
     simStandardCount * XP_PER_SIM_STANDARD +
-    simHardCount * XP_PER_SIM_HARD;
+    simHardCount * XP_PER_SIM_HARD +
+    simNightmareCount * XP_PER_SIM_NIGHTMARE +
+    timeAttackCount * XP_PER_TIME_ATTACK +
+    endlessBonusXp;
 
   let currentRankIdx = 0;
   for (let i = 0; i < RANK_THRESHOLDS.length; i += 1) {
@@ -119,6 +137,10 @@ export function calculateCodexProgress(
     drillCount,
     simStandardCount,
     simHardCount,
+    simNightmareCount,
+    timeAttackCount,
+    endlessBestWave: clampedEndlessBest,
+    endlessBonusXp,
     totalXp,
     rankTitle: currentRank.title,
     nextRankTitle: nextRank ? nextRank.title : null,

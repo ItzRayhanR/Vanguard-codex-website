@@ -183,3 +183,26 @@ test('formatLoadoutExport creates readable loadout text', () => {
   assert.match(text, /Dodge Into Active Swings/);
   assert.match(text, /Action RPG/);
 });
+
+test('calculateCodexProgress awards Nightmare, Time Attack, Endless XP and unlocks Legend rank', () => {
+  const ids = Array.from({ length: 16 }, (_, i) => `tip-${i}`);
+  // 16 mastered (480) + 16 drills (400) + 10 std (400) + 5 hard (150) + 5 nightmare (300) + 2 time attack (70) + 5 endless waves (75) = 1875
+  const legend = calculateCodexProgress(
+    24,
+    ids,
+    ids,
+    ids.slice(0, 10),
+    ids.slice(0, 5),
+    ids.slice(0, 5),
+    ids.slice(0, 2),
+    5,
+  );
+  assert.equal(legend.simNightmareCount, 5);
+  assert.equal(legend.timeAttackCount, 2);
+  assert.equal(legend.endlessBestWave, 5);
+  assert.equal(legend.endlessBonusXp, 75);
+  assert.equal(legend.totalXp, 1875);
+  assert.equal(legend.rankTitle, 'Legend');
+  assert.equal(legend.nextRankTitle, null);
+});
+

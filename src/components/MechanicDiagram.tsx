@@ -18,6 +18,9 @@ export function MechanicDiagram({ kind, title }: MechanicDiagramProps) {
           {kind === 'wave-freeze' && 'Lane Equilibrium Zone'}
           {kind === 'frame-timeline' && 'Frame Advantage Ticks'}
           {kind === 'deck-curve' && 'Draw & Gold Curve'}
+          {kind === 'storm-rotation' && 'High-Ground Storm Ring'}
+          {kind === 'concave-flank' && 'Squad Arc Flanking'}
+          {kind === 'coyote-arc' && 'Coyote Window & Apex'}
         </span>
       </div>
 
@@ -223,6 +226,113 @@ export function MechanicDiagram({ kind, title }: MechanicDiagramProps) {
           </text>
           <text x="430" y="136" textAnchor="end" fill="#C4B5FD" fontSize="8" fontFamily="Silkscreen">
             TURN 1 → TURN 5
+          </text>
+        </svg>
+      )}
+
+      {kind === 'storm-rotation' && (
+        <svg
+          viewBox="0 0 480 150"
+          shapeRendering="crispEdges"
+          className="h-36 w-full border-2 border-[#050312] bg-[#080518]"
+          role="img"
+          aria-label="Pixel diagram showing early high-ground ridge rotation ahead of a closing storm ring"
+        >
+          {/* Shrinking Storm Ring */}
+          <rect x="26" y="18" width="428" height="114" fill="none" stroke="#FF6B9C" strokeWidth="2" strokeDasharray="6 4" />
+          <text x="40" y="34" fill="#FF6B9C" fontSize="8" fontFamily="Silkscreen">
+            STORM BOUNDARY
+          </text>
+
+          {/* Elevated Ridge */}
+          <rect x="190" y="42" width="110" height="58" fill="#231A52" stroke="#C084FC" strokeWidth="2" />
+          <text x="245" y="74" textAnchor="middle" fill="#F5D0FE" fontSize="9" fontFamily="Silkscreen">
+            HIGH RIDGE
+          </text>
+
+          {/* Player Rotating Early */}
+          <rect x="78" y="88" width="16" height="16" fill="#0891B2" stroke="#5CE1E6" strokeWidth="2" />
+          <polyline points="98,96 144,96 144,72 184,72" fill="none" stroke="#5CE1E6" strokeWidth="3" />
+          <text x="58" y="122" fill="#5CE1E6" fontSize="8" fontFamily="Silkscreen">
+            EARLY ROTATE
+          </text>
+
+          {/* Late Edge Runner */}
+          <rect x="372" y="86" width="16" height="16" fill="#9F1239" stroke="#FB7185" strokeWidth="2" />
+          <text x="344" y="122" fill="#FDA4AF" fontSize="8" fontFamily="Silkscreen">
+            PINNED LATE
+          </text>
+        </svg>
+      )}
+
+      {kind === 'concave-flank' && (
+        <svg
+          viewBox="0 0 480 150"
+          shapeRendering="crispEdges"
+          className="h-36 w-full border-2 border-[#050312] bg-[#080518]"
+          role="img"
+          aria-label="Pixel diagram comparing a wide concave squad firing arc against a clumped enemy ball"
+        >
+          {/* Clumped Enemy Ball */}
+          <rect x="218" y="34" width="14" height="14" fill="#FF6B9C" />
+          <rect x="236" y="30" width="14" height="14" fill="#FF6B9C" />
+          <rect x="252" y="38" width="14" height="14" fill="#FF6B9C" />
+          <rect x="228" y="52" width="14" height="14" fill="#FB7185" />
+          <text x="242" y="22" textAnchor="middle" fill="#FDA4AF" fontSize="8" fontFamily="Silkscreen">
+            CLUMPED ENEMY
+          </text>
+
+          {/* Wide Concave Squad */}
+          <rect x="104" y="84" width="14" height="14" fill="#5CE1E6" />
+          <rect x="164" y="102" width="14" height="14" fill="#5CE1E6" />
+          <rect x="234" y="110" width="14" height="14" fill="#5CE1E6" />
+          <rect x="304" y="102" width="14" height="14" fill="#5CE1E6" />
+          <rect x="364" y="84" width="14" height="14" fill="#5CE1E6" />
+
+          {/* Converging Firing Lines */}
+          <line x1="118" y1="84" x2="225" y2="50" stroke="#5CE1E6" strokeWidth="2" strokeDasharray="4 4" />
+          <line x1="241" y1="110" x2="241" y2="66" stroke="#5CE1E6" strokeWidth="2" strokeDasharray="4 4" />
+          <line x1="364" y1="84" x2="262" y2="50" stroke="#5CE1E6" strokeWidth="2" strokeDasharray="4 4" />
+          <text x="240" y="138" textAnchor="middle" fill="#5CE1E6" fontSize="8" fontFamily="Silkscreen">
+            120° CONCAVE FOCUS FIRE
+          </text>
+        </svg>
+      )}
+
+      {kind === 'coyote-arc' && (
+        <svg
+          viewBox="0 0 480 150"
+          shapeRendering="crispEdges"
+          className="h-36 w-full border-2 border-[#050312] bg-[#080518]"
+          role="img"
+          aria-label="Pixel diagram showing ledge coyote grace window and variable jump arc under overhead spikes"
+        >
+          {/* Left Sky Platform */}
+          <rect x="32" y="96" width="110" height="24" fill="#231A52" stroke="#C084FC" strokeWidth="2" />
+          {/* Coyote Grace Extension */}
+          <rect x="142" y="96" width="28" height="8" fill="#5CE1E6" fillOpacity="0.4" stroke="#5CE1E6" strokeWidth="1" />
+          <text x="156" y="128" textAnchor="middle" fill="#5CE1E6" fontSize="8" fontFamily="Silkscreen">
+            COYOTE 100MS
+          </text>
+
+          {/* Overhead Spike Ceiling */}
+          <rect x="200" y="20" width="96" height="20" fill="#9F1239" stroke="#FB7185" strokeWidth="2" />
+          <text x="248" y="34" textAnchor="middle" fill="#FFE4E6" fontSize="8" fontFamily="Silkscreen">
+            SPIKE CEILING
+          </text>
+
+          {/* Jump Arc */}
+          <polyline
+            points="160,92 195,56 260,56 320,92"
+            fill="none"
+            stroke="#5CE1E6"
+            strokeWidth="3"
+          />
+
+          {/* Right Sky Platform */}
+          <rect x="316" y="96" width="128" height="24" fill="#231A52" stroke="#C084FC" strokeWidth="2" />
+          <text x="380" y="112" textAnchor="middle" fill="#F5D0FE" fontSize="8" fontFamily="Silkscreen">
+            SAFE LANDING
           </text>
         </svg>
       )}
